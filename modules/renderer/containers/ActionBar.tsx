@@ -123,6 +123,9 @@ function ActionBar({
             <button type="button" onClick={() => handleSaveAction(SaveType.NEW_NAME)}>
               {__('save_new')}
             </button>
+            <button type="button" onClick={() => handleSaveAction(SaveType.SAVE_AS)}>
+              {__('save_as')}
+            </button>
             <button type="button" onClick={() => handleSaveAction(SaveType.NEW_DIR)}>
               {__('save_dir')}
             </button>
@@ -182,7 +185,10 @@ function ActionBar({
         ) : null
       }
 
-      <span className='title-app-name'>Imagine</span>
+      <div className="title-app-brand">
+        <Icon name="wolf-run" />
+        <span className='title-app-name'>Imagine++</span>
+      </div>
 
       {/* <span className='title-app-version' onClick={()=>imagineAPI.ipcSend('about', 1)}>v{pkg.version}</span> */}
 

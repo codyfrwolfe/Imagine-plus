@@ -1,14 +1,31 @@
 import { Store } from 'redux'
-import { debounce } from 'lodash'
-import { TaskStatus, IState } from '../../common/types'
+import debounce from 'lodash/debounce'
+import { createSelector } from 'reselect'
+import { TaskStatus, IState, ITaskItem } from '../../common/types'
 import actions from './actionCreaters'
 import { imagineAPI } from '../../bridge/web'
 
 const maxRunningNum = Math.max((navigator.hardwareConcurrency || 2) - 1, 1)
 
+// Memoized selectors to avoid recalculating on every state change
+const selectTasks = (state: IState) => state.tasks
+
+const selectActiveTaskCount = createSelector(
+  selectTasks,
+  (tasks) => tasks.filter(
+    (task) => task.status === TaskStatus.PENDING || task.status === TaskStatus.PROCESSING,
+  ).length,
+)
+
+const selectFirstPendingTask = createSelector(
+  selectTasks,
+  (tasks) => tasks.find((task) => task.status === TaskStatus.PENDING) || null,
+)
+
 export default class JobRunner {
   private runningNum = 0
   private maxTaskNum = 0
+  private lastActiveCount = 0
 
   private store?: Store<IState>
 
@@ -19,7 +36,15 @@ export default class JobRunner {
 
   watch(store: Store<IState>) {
     this.store = store
-    store.subscribe(() => this.trigger())
+    store.subscribe(() => {
+      // Only trigger when active task count changes (new pending tasks appear)
+      const state = store.getState()
+      const activeCount = selectActiveTaskCount(state)
+      if (activeCount !== this.lastActiveCount) {
+        this.lastActiveCount = activeCount
+        this.trigger()
+      }
+    })
   }
 
   private setProgressBar() {
@@ -27,7 +52,7 @@ export default class JobRunner {
     if (!store) return
 
     const state = store.getState()
-    const taskCount = state.tasks.filter((task) => (task.status === TaskStatus.PENDING || task.status === TaskStatus.PROCESSING)).length
+    const taskCount = selectActiveTaskCount(state)
 
     if (taskCount === 0) {
       this.maxTaskNum = 0
@@ -39,14 +64,13 @@ export default class JobRunner {
       // @ts-ignore
       imagineAPI?.ipcSend('setProgressBar', progress)
     }
-
   }
 
-  private pickPendingTask() {
+  private pickPendingTask(): ITaskItem | null {
     const { store } = this
     if (!store) return null
     const state = store.getState()
-    return state.tasks.find((task) => task.status === TaskStatus.PENDING)
+    return selectFirstPendingTask(state)
   }
 
   private async start() {

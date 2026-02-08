@@ -6,10 +6,11 @@
   .radio-item {
     position: relative;
     padding: 3px 6px;
-    background: #fff;
+    background: var(--radio-bg);
+    color: var(--text-primary);
     cursor: pointer;
     transition: .2s;
-    box-shadow: 0 0 3px rgba(0, 0, 0, .2);
+    box-shadow: 0 0 3px var(--radio-shadow);
 
     &:first-child {
       border-radius: 5px 0 0 5px;
@@ -22,8 +23,8 @@
     &.-checked {
       z-index: 1;
       cursor: default;
-      background: #09f;
-      color: #fff;
+      background: var(--radio-checked-bg);
+      color: var(--radio-checked-text);
     }
 
     &:not(.-checked):hover {

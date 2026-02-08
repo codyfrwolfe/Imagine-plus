@@ -23,7 +23,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: #fff;
+  background: var(--overlay-bg);
   z-index: 200;
   transition: .2s;
   transition-property: opacity, transform;
@@ -37,12 +37,12 @@
     padding: 10px;
     background: none;
     z-index: 10;
-    color: #666;
+    color: var(--modal-close-color);
     cursor: pointer;
     transition: color .3s;
 
     &:hover {
-      color: #0cf;
+      color: var(--modal-close-hover);
     }
 
     .icon {

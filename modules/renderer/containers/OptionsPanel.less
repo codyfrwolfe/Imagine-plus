@@ -1,96 +1,360 @@
+/* ── Options Panel — Tabbed Redesign ── */
+
 .options-popper {
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
+.options-panel {
+  width: 520px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Header ── */
+.options-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.options-header-logo {
+  .icon {
+    width: 32px;
+    height: 32px;
+    color: var(--accent-color);
+    filter: drop-shadow(0 0 8px var(--accent-color-alpha));
+  }
+}
+
+.options-header-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.options-header-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+
+.options-header-version {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--badge-text);
+  background: var(--accent-color);
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+/* ── Tabs ── */
+.options-tabs {
+  display: flex;
+  padding: 0 20px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.options-tab {
+  flex: 1;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  outline: none;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+
+  &.-active {
+    color: var(--accent-color);
+    border-bottom-color: var(--accent-color);
+  }
+}
+
+/* ── Body / Content area ── */
 .options-body {
-  width: 500px;
-  padding: 10px;
+  padding: 16px 20px;
+  min-height: 260px;
+  max-height: 400px;
+  overflow-y: auto;
 
   .percent-symbol {
     display: none;
   }
+}
 
-  .collapse-title {
-    letter-spacing: 2px;
+.tab-content {
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Formats Tab — Card Grid ── */
+.format-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.format-card {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--accent-color-alpha);
   }
 }
 
-.title-app-version{
-  z-index: 10;
-  cursor: pointer;
-  display: inline-block;
-  background-color: #5788c0;
-  color: #fff;
-  font-size: 10px;
-  line-height: 14px;
-  height: 14px;
-  margin: 8px 5px;
-  padding: 1px 4px;
-  border-radius: 5px;
+.format-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
 }
 
-.options > footer {
+.format-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 1px;
+}
+
+.format-card-ext {
+  // TargetTypeSelect override
+}
+
+.format-card-body {
+  .image-options {
+    border: 0;
+    padding: 0;
+  }
+
+  .ranger {
+    flex: 1;
+  }
+
+  input[type="number"] {
+    width: 30px;
+    text-align: right;
+    color: var(--text-primary);
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      display: none;
+    }
+  }
+
+  select {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+  }
+}
+
+/* ── Preferences Tab ── */
+.pref-section {
+  margin-bottom: 20px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.pref-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 10px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-color);
+  letter-spacing: 0.3px;
+}
+
+.pref-row {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-color);
+    cursor: pointer;
+  }
+}
+
+.pref-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.pref-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0 0 8px 4px;
+  line-height: 1.4;
+  font-style: italic;
+}
+
+.pref-range {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.effort-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px;
+}
+
+.effort-input {
+  width: 56px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s ease;
+
+  &:focus {
+    border-color: var(--accent-color);
+  }
+}
+
+.default-format-select {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  color-scheme: var(--color-scheme);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+
+  option {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+  }
+
+  &:focus {
+    border-color: var(--accent-color);
+  }
+}
+
+/* ── Theme Tab ── */
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+
+.theme-btn {
+  padding: 12px 8px;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+
+  &:hover {
+    border-color: var(--accent-color);
+    background: var(--bg-hover);
+  }
+
+  &.-active {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+    color: #fff;
+    box-shadow: 0 2px 12px var(--accent-color-alpha);
+  }
+}
+
+/* ── Footer ── */
+.options-footer {
+  display: flex;
+  align-items: center;
   padding: 0;
-  background: #fafafa;
-  border-top: 1px solid #eee;
-  border-radius: 0 0 10px 10px;
+  background: var(--footer-bg);
+  border-top: 1px solid var(--footer-border);
+  border-radius: 0 0 12px 12px;
 
   > .blank {
     flex: 1;
   }
+}
 
-  button {
-    padding: 8px 10px;
-    border-radius: 2px;
-    font-size: 12px;
-    outline: 0;
-    border: 0;
-    background: transparent;
-    color: #667;
-    line-height: 14px;
-    transition: .4s;
-    cursor: pointer;
+.options-footer-btn {
+  padding: 10px 14px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--footer-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 
-    .icon-doneall {
-      font-size: 14px;
-      margin-right: 4px;
-      vertical-align: top;
-    }
+  .icon {
+    font-size: 14px;
+  }
 
-    &:hover,
-    &:active {
-      color: #000;
-      background: #eee;
-    }
-
-    &.-right {
-      float: right;
-    }
-
-    .icon-close {
-      font-size: 12px;
-      display: block;
-    }
+  &:hover {
+    color: var(--footer-hover-text);
+    background: var(--footer-hover-bg);
   }
 }
 
-.options {
-  .target-ext-select-row {
-    position: relative;
-  }
-
-  .target-ext-select {
-    position: absolute;
-    bottom: 11px;
-    right: 0;
-  }
-}
-
+/* ── Global overrides ── */
 input[type="checkbox"] {
-  accent-color: #5788c0; /* 将复选框的颜色改为红色 */
+  accent-color: var(--checkbox-accent);
 }
 
-input[type=range] {
-  accent-color: rgb(0, 0, 255);
+input[type="range"] {
+  accent-color: var(--range-accent);
 }

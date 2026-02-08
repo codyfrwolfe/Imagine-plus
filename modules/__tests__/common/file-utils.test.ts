@@ -4,7 +4,7 @@ import '../_tools/before-test'
 import * as path from 'path'
 import {
   md5,
-  fileMD5,
+  fastFileId,
   imageType,
   getSize,
   getFilePath,
@@ -24,9 +24,10 @@ test('md5', () => {
   expect(md5('123')).toBe('202cb962ac59075b964b07152d234b70')
 })
 
-test('fileMD5', async () => {
-  const hash = await fileMD5(relPath('../_files/600_600.png'))
-  expect(hash).toBe('d923e2f3e413a426af54a1535cb6d1ad')
+test('fastFileId', async () => {
+  const id = await fastFileId(relPath('../_files/600_600.png'))
+  // Returns "size_mtime" format
+  expect(id).toMatch(/^\d+_\d+(\.\d+)?$/)
 })
 
 test('imageType png', async () => {

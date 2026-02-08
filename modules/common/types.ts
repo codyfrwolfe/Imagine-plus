@@ -52,6 +52,7 @@ export interface IElectronResponse<T> {
 export interface IImageFile {
   id: string
   url: string
+  thumbUrl?: string
   size: number
   ext: SupportedExt
   originalName: string
@@ -67,6 +68,13 @@ export interface IOptimizeOptions {
    * 10~100, for JPEG
    */
   quality?: number
+
+  /**
+   * Max dimension (width/height) in pixels.
+   * Images larger than this are downscaled (fit: inside, no enlargement).
+   * 0 or undefined means no resizing.
+   */
+  maxDimension?: number
 
   exportExt?: SupportedExt
 }

@@ -12,6 +12,9 @@ const imagineAPI: ImagineAPI = {
   ipcSendSync(channel, payload) {
     return ipcRenderer.sendSync(channel, payload)
   },
+  ipcInvoke(channel, payload) {
+    return ipcRenderer.invoke(channel, payload)
+  },
   ipcListen(channel, listener) {
     ipcRenderer.on(channel, (event, payload) => listener(payload))
   },

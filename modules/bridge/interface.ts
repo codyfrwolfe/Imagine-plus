@@ -7,6 +7,7 @@ export interface ImagineAPI {
   logger: ElectronLog
   ipcSend<T extends keyof RendererIpcPayload>(channel: T, payload: RendererIpcPayload[T]): void,
   ipcSendSync<T extends keyof RendererIpcPayload>(channel: T, payload: RendererIpcPayload[T]): RendererIpcPayload[T]
+  ipcInvoke(channel: string, payload: any): Promise<any>
   ipcListen<T extends keyof MainIpcPayload>(channel: T, listener: (payload: MainIpcPayload[T]) => void): void
   optimize: AsyncCall<IOptimizeRequest, IImageFile>
   openExternal(link: string): void;

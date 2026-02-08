@@ -86,11 +86,14 @@ class TaskView extends PureComponent<ITaskProps & ITaskDispatchProps, Empty> {
     const isProcessing = task.status === TaskStatus.PROCESSING
     const exportExt = options.exportExt || image.ext
 
+    // Use thumbnail for grid view, fall back to full image
+    const gridSrc = destImage.thumbUrl || destImage.url
+
     return (
       <div className={classnames('task-view', `-${task.status}`)}>
         <div className="image-view" onClick={this.handleClick}>
           <img
-            src={destImage.url}
+            src={gridSrc}
             loading="lazy"
             alt="Loading..."
           />

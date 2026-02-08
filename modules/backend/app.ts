@@ -13,10 +13,20 @@ import {
 } from '../common/types'
 import * as fu from '../common/file-utils'
 import { listenAsyncCall } from '../bridge/async-call/main'
-import optimize from './optimize'
+import workerPool from './worker-pool'
 import { saveFiles, saveFile } from './save'
 import Menu from './menu'
 import store from './configStore'
+
+// Theme titlebar color mappings (AB Download Manager themes)
+const TITLEBAR_COLORS: Record<string, { color: string; symbolColor: string }> = {
+  dark: { color: '#1E1F2200', symbolColor: '#D6D6D6' },
+  light: { color: '#FFFFFF00', symbolColor: '#4e4e4e' },
+  obsidian: { color: '#16161E00', symbolColor: '#BBBBBB' },
+  'deep-ocean': { color: '#17212B00', symbolColor: '#E5EAF2' },
+  black: { color: '#00000000', symbolColor: '#EFEFEF' },
+  'light-gray': { color: '#F0F0F000', symbolColor: '#4e4e4e' },
+}
 
 
 class App {
@@ -65,6 +75,8 @@ class App {
 
   createWindow(url: string) {
     const baseWidth = 800
+    const currentTheme = store.get('theme', 'dark') as string
+    const titlebarColors = TITLEBAR_COLORS[currentTheme] || TITLEBAR_COLORS.dark
 
     const win = new BrowserWindow({
       width: baseWidth + (os.platform() === 'darwin' ? 15 : 34),
@@ -73,8 +85,8 @@ class App {
       titleBarStyle: os.platform()!='linux'?"hidden":"default",
       trafficLightPosition: { x: 20, y: 17 },
       titleBarOverlay: {
-        color: "#ffffff00",
-        symbolColor: '#4e4e4e',
+        color: titlebarColors.color,
+        symbolColor: titlebarColors.symbolColor,
         height: 50,
       },
       webPreferences: {
@@ -174,7 +186,7 @@ class App {
   }
 
   listenIpc() {
-    listenAsyncCall<IOptimizeRequest, IImageFile>(IpcChannel.OPTIMIZE, ({ image, options }) => optimize(image, options))
+    listenAsyncCall<IOptimizeRequest, IImageFile>(IpcChannel.OPTIMIZE, ({ image, options }) => workerPool.optimize(image, options))
 
     ipcMain.on(IpcChannel.FILE_SELECT, () => {
       this.menu.open()
@@ -193,12 +205,12 @@ class App {
       menu.render()
     })
 
-    ipcMain.on("store-get", (event, key: any) => {
-      event.returnValue = store.get(key.key, key.def);
+    ipcMain.handle("store-get", (_event, key: any) => {
+      return store.get(key.key, key.def);
     });
 
-    ipcMain.on("store-set", (event, key: any) => {
-      event.returnValue = store.set(key.key, key.value);
+    ipcMain.handle("store-set", (_event, key: any) => {
+      store.set(key.key, key.value);
     });
 
     ipcMain.on("about", async (event, key: any) => {
@@ -207,6 +219,22 @@ class App {
 
     ipcMain.on("setProgressBar", async (event, value: number) => {
       BrowserWindow.fromWebContents(event.sender)?.setProgressBar(value)
+    });
+
+    ipcMain.on("update-titlebar", (event, theme: string) => {
+      const colors = TITLEBAR_COLORS[theme] || TITLEBAR_COLORS.dark
+      const win = this.getMainWindow()
+      if (win && os.platform() !== 'linux') {
+        try {
+          win.setTitleBarOverlay({
+            color: colors.color,
+            symbolColor: colors.symbolColor,
+            height: 50,
+          })
+        } catch (e) {
+          log('update-titlebar: failed to update overlay', e)
+        }
+      }
     });
   }
 }

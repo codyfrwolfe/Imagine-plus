@@ -1,0 +1,32 @@
+Imagine++ v0.8.5 - Rebranded fork with performance, UI, and feature improvements
+
+Performance:
+- Worker thread pool (1 worker per CPU core) for non-blocking image processing
+- Sharp encoding tuning: mozjpeg trellis quantization, WebP smart subsample,
+  AVIF chromaSubsampling, PNG palette mode with max compression
+- Thumbnail generation (520x520 JPEG) for grid view instead of full-res images
+- Async IPC: replaced synchronous ipcRenderer.sendSync with ipcMain.handle/invoke
+- Parallelized file imports with fast size+mtime dedup (replaces full MD5 hash)
+- Compression effort settings now actually wired to Sharp (were previously cosmetic)
+
+UI/UX:
+- 6 themes: Dark, Light, Obsidian, Deep Ocean, Black, Light Gray
+- Tabbed settings panel (Formats / Preferences / Theme) replacing collapsible sections
+- Wolf-run SVG branding in titlebar, settings header, and watermark
+- Theme-aware titlebar overlay that updates colors on theme switch
+- Fixed white native select dropdowns with color-scheme + themed options
+- Fixed unreadable success/info/warning message banners with explicit text colors
+- Bigger, whiter text throughout settings panel
+
+Features:
+- Resize option (640/1024/1920/2048/3840px max dimension) per format
+- Default Output Format setting (Same as input / PNG / JPG / WebP / AVIF)
+- Save As added to main save dropdown menu
+- Keep Metadata defaults to off for smaller output
+- Clear Cache on Exit setting
+- Compression Effort controls (PNG 0-10, WebP 0-6, AVIF 0-9) with explanation text
+
+Branding:
+- Renamed to Imagine++ with custom wolf .ico application icon
+- Direct HEIC processing via Sharp (removed heic-convert intermediate step)
+- Removed dead code and unused dependencies (child-process-promise, raw-body, heic-convert)

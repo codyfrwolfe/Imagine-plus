@@ -4,6 +4,7 @@ import { Provider } from 'react-redux'
 import List from './containers/List'
 import ActionBar from './containers/ActionBar'
 import Alone from './containers/Alone'
+import Icon from './components/Icon'
 import { prevent } from './utils/dom-event'
 import store from './store/store'
 import * as apis from './apis'
@@ -66,6 +67,9 @@ class App extends PureComponent<Record<string, never>, { onion: number }> {
         >
           <ActionBar />
           <List />
+          <div className="wolf-accent wolf-accent--main" aria-hidden>
+            <Icon name="wolf-run" />
+          </div>
         </div>
         <Alone />
       </Provider>

@@ -4,16 +4,31 @@
     display: flex;
     height: 50px;
     padding-left: 10px;
-    background: #fff;
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+    background: var(--action-bar-bg);
+    box-shadow: 0 0 4px var(--shadow-color);
     position: relative;
     z-index: 1;
 
+    .title-app-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 16px;
+
+        .icon {
+            width: 22px;
+            height: 22px;
+            color: var(--accent-color);
+            filter: drop-shadow(0 0 4px var(--accent-color-alpha));
+        }
+    }
+
     .title-app-name {
-        color: rgb(76, 76, 76);
+        color: var(--title-color);
         line-height: 50px;
-        font-weight: 500;
-        margin-left: 20px;
+        font-weight: 600;
+        font-size: 14px;
+        letter-spacing: 0.5px;
     }
 
     .title-app-version{
@@ -21,8 +36,8 @@
         z-index: 10;
         cursor: pointer;
         display: inline-block;
-        background-color: #5788c0;
-        color: #fff;
+        background-color: var(--badge-bg);
+        color: var(--badge-text);
         font-size: 8px;
         line-height: 12px;
         height: 12px;
@@ -55,7 +70,7 @@
         &:disabled {
             .icon,
             span {
-                color: #ccc;
+                color: var(--text-disabled);
             }
         }
 
@@ -65,7 +80,7 @@
             &:hover {
                 .icon,
                 span {
-                    color: #000;
+                    color: var(--icon-hover-color);
                 }
             }
         }
@@ -79,7 +94,7 @@
             height: 20px;
             width: 20px;
             margin-top: 2px;
-            color: #666;
+            color: var(--icon-color);
         }
 
         .dot {
@@ -87,7 +102,7 @@
             width: 8px;
             height: 8px;
             border-radius: 8px;
-            background: #fa0;
+            background: var(--dot-color);
             right: 5px;
             top: 15px;
         }
@@ -101,7 +116,7 @@
 
         span {
             display: block;
-            color: #888;
+            color: var(--text-muted);
             font-size: 0.8em;
             margin-top: -1px;
         }
@@ -120,7 +135,7 @@
     .has-update {
         span,
         .icon {
-            color: #f60;
+            color: var(--update-color);
         }
     }
 }

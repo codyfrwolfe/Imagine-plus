@@ -1,15 +1,8 @@
-import { spawn } from 'child-process-promise'
 import log from 'electron-log'
-// import * as bins from './bin'
 import { IOptimizeOptions } from '../common/types'
 const sharp = require("sharp");
 const bmp = require("sharp-bmp");
 import store from '../backend/configStore'
-
-// const createEnv = () => ({
-//   ...process.env,
-//   LD_LIBRARY_PATH: bins.basePath,
-// } as NodeJS.ProcessEnv)
 
 export type IOptimizeMethod = (
   input: string,
@@ -17,30 +10,24 @@ export type IOptimizeMethod = (
   options: IOptimizeOptions,
 ) => Promise<{ stdout: string; stderr: string }>
 
-// export const mozjpeg: IOptimizeMethod = (
-//   input,
-//   output,
-//   options,
-// ) => {
-//   const { quality = 70 } = options
+const getSharpInput = (input: string) =>
+  input.endsWith('.bmp') ? bmp.sharpFromBmp(input) : sharp(input)
 
-//   const spawnArgs = [
-//     '-quality',
-//     quality.toString(),
-//     '-outfile',
-//     output,
-//     input,
-//   ]
-
-//   log.info('spawn', bins.mozjpeg, spawnArgs)
-
-//   return spawn(bins.mozjpeg, spawnArgs, {
-//     capture: ['stdout', 'stderr'],
-//     env: createEnv(),
-//   }).catch((e) => {
-//     throw new Error(`${e.message}\n${e.stderr}`)
-//   })
-// }
+/**
+ * Optionally chain a resize step if maxDimension is set.
+ * Uses fit: 'inside' so the image is downscaled proportionally,
+ * and withoutEnlargement prevents upscaling small images.
+ */
+const applyResize = (pipeline: any, options: IOptimizeOptions) => {
+  const { maxDimension } = options
+  if (maxDimension && maxDimension > 0) {
+    return pipeline.resize(maxDimension, maxDimension, {
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
+  }
+  return pipeline
+}
 
 export const mozjpeg: IOptimizeMethod = (
   input,
@@ -49,15 +36,25 @@ export const mozjpeg: IOptimizeMethod = (
 ) => {
   const { quality = 70 } = options
 
-  log.info('Converting to jpeg with quality', quality)
+  log.info('Converting to JPEG with quality', quality)
 
-  const pipeline = (input.endsWith('.bmp')?bmp.sharpFromBmp(input):sharp(input)).jpeg({ quality, mozjpeg: true , progressive: store.get("progressive", true)})
+  let pipeline = getSharpInput(input)
+  pipeline = applyResize(pipeline, options)
+  pipeline = pipeline.jpeg({
+    quality,
+    mozjpeg: true,
+    progressive: store.get("progressive", true),
+    optimiseCoding: true,
+    trellisQuantisation: true,
+    overshootDeringing: true,
+    quantisationTable: 3,
+  })
 
-  if(store.get("keepmeta", true)) pipeline.keepMetadata();
+  if (store.get("keepmeta", false)) pipeline.keepMetadata();
 
-  return (pipeline.toFile(output)).catch((e:{message:any}) => {
-      throw new Error(`${e.message}`)
-    })
+  return pipeline.toFile(output).catch((e: { message: any }) => {
+    throw new Error(`${e.message}`)
+  })
 }
 
 export const pngquant: IOptimizeMethod = (
@@ -67,65 +64,24 @@ export const pngquant: IOptimizeMethod = (
 ) => {
   const { color = 256 } = options
 
-  log.info('Converting to jpeg with colors', color)
+  log.info('Converting to PNG with colors', color)
 
-  const pipeline = (input.endsWith('.bmp')?bmp.sharpFromBmp(input):sharp(input)).png({ colors:color , progressive: store.get("progressive", true) })
+  let pipeline = getSharpInput(input)
+  pipeline = applyResize(pipeline, options)
+  pipeline = pipeline.png({
+    colors: color,
+    progressive: store.get("progressive", true),
+    compressionLevel: 9,
+    effort: store.get('png-effort', 10) as number,
+    palette: true,
+  })
 
-  if(store.get("keepmeta", true)) pipeline.keepMetadata();
+  if (store.get("keepmeta", false)) pipeline.keepMetadata();
 
-  return (pipeline.toFile(output)).catch((e:{message:any}) => {
-      throw new Error(`${e.message}`)
-    })
+  return pipeline.toFile(output).catch((e: { message: any }) => {
+    throw new Error(`${e.message}`)
+  })
 }
-
-// export const pngquant: IOptimizeMethod = (
-//   input,
-//   output,
-//   options,
-// ) => {
-//   const { color = 256 } = options
-
-//   const spawnArgs = [
-//     color.toString(),
-//     input,
-//     '-o',
-//     output,
-//   ]
-
-//   log.info('spawn', bins.pngquant, spawnArgs)
-
-//   return spawn(bins.pngquant, spawnArgs, {
-//     capture: ['stdout', 'stderr'],
-//     env: createEnv(),
-//   }).catch((e) => {
-//     throw new Error(`${e.message}\n${e.stderr}`)
-//   })
-// }
-
-// export const cwebp: IOptimizeMethod = (
-//   input,
-//   output,
-//   options,
-// ) => {
-//   const { quality = 80 } = options
-
-//   const spawnArgs = [
-//     '-q',
-//     quality.toString(),
-//     input,
-//     '-o',
-//     output,
-//   ]
-
-//   log.info('spawn', bins.cwebp, spawnArgs)
-
-//   return spawn(bins.cwebp, spawnArgs, {
-//     capture: ['stdout', 'stderr'],
-//     env: createEnv(),
-//   }).catch((e) => {
-//     throw new Error(`${e.message}\n${e.stderr}`)
-//   })
-// }
 
 export const cwebp: IOptimizeMethod = (
   input,
@@ -134,15 +90,27 @@ export const cwebp: IOptimizeMethod = (
 ) => {
   const { quality = 80 } = options
 
-  log.info('Converting to webp with quality', quality)
+  log.info('Converting to WebP with quality', quality)
 
-  const pipeline = (input.endsWith('.bmp')?bmp.sharpFromBmp(input):sharp(input)).webp({ quality })
+  const webpOptions: Record<string, any> = {
+    quality,
+    effort: store.get('webp-effort', 6) as number,
+    smartSubsample: true,
+  }
 
-  if(store.get("keepmeta", true)) pipeline.keepMetadata();
+  if (quality >= 90) {
+    webpOptions.nearLossless = true
+  }
 
-  return (pipeline.toFile(output)).catch((e:{message:any}) => {
-      throw new Error(`${e.message}`)
-    })
+  let pipeline = getSharpInput(input)
+  pipeline = applyResize(pipeline, options)
+  pipeline = pipeline.webp(webpOptions)
+
+  if (store.get("keepmeta", false)) pipeline.keepMetadata();
+
+  return pipeline.toFile(output).catch((e: { message: any }) => {
+    throw new Error(`${e.message}`)
+  })
 }
 
 export const cavif: IOptimizeMethod = (
@@ -154,11 +122,18 @@ export const cavif: IOptimizeMethod = (
 
   log.info('Converting to AVIF with quality', quality)
 
-  const pipeline = (input.endsWith('.bmp')?bmp.sharpFromBmp(input):sharp(input)).avif({ quality })
+  let pipeline = getSharpInput(input)
+  pipeline = applyResize(pipeline, options)
+  pipeline = pipeline.avif({
+    quality,
+    effort: store.get('avif-effort', 6) as number,
+    chromaSubsampling: '4:2:0',
+    bitdepth: 8,
+  })
 
-  if(store.get("keepmeta", true)) pipeline.keepMetadata();
+  if (store.get("keepmeta", false)) pipeline.keepMetadata();
 
-  return (pipeline.toFile(output)).catch((e:{message:any}) => {
-      throw new Error(`${e.message}`)
-    })
+  return pipeline.toFile(output).catch((e: { message: any }) => {
+    throw new Error(`${e.message}`)
+  })
 }

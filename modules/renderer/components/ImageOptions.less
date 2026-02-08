@@ -1,6 +1,7 @@
 .image-options {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
 
   > div:first-child {
     margin-right: 10px;
@@ -8,5 +9,25 @@
 
   .ranger {
     flex: 1;
+  }
+
+  .resize-option {
+    margin-left: 8px;
+
+    .resize-select {
+      padding: 2px 4px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background: var(--input-bg);
+      color: var(--input-color);
+      color-scheme: var(--color-scheme);
+      font-size: 12px;
+      cursor: pointer;
+
+      option {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+      }
+    }
   }
 }

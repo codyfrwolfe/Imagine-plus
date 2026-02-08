@@ -14,8 +14,24 @@
     left: 0;
     right: 0;
     bottom: 0;
-    border: 0 solid #9cf;
-    box-shadow: inset 0 0 60px #0cf;
+    border: 0 solid var(--drag-border-color);
+    box-shadow: inset 0 0 60px var(--drag-shadow-color);
     z-index: 100;
+  }
+}
+
+.wolf-accent {
+  position: fixed;
+  z-index: 2;
+  right: var(--wolf-accent-offset-x);
+  bottom: var(--wolf-accent-offset-y);
+  color: var(--wolf-accent-color);
+  opacity: var(--wolf-accent-opacity);
+  font-size: var(--wolf-accent-size);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--wolf-accent-glow));
+
+  &--main {
+    transform: rotate(var(--wolf-accent-rotation));
   }
 }

@@ -4,18 +4,17 @@
 
 .collapse-title {
   position: relative;
-  font-weight: normal;
-  font-size: 12px;
+  font-size: 13px;
   padding: 3px;
   padding-left: 16px;
   transition: .1s;
   margin: 10px 0;
-  color: #999;
-  font-weight: 100;
+  color: var(--collapse-title-color);
+  font-weight: 500;
   cursor: pointer;
 
   &:hover {
-    color: #000;
+    color: var(--collapse-title-hover);
   }
 
   &::before {
@@ -36,7 +35,7 @@
 
 .collapse-content {
   padding-left: 4px;
-  color: #666;
+  color: var(--collapse-content-color);
 }
 
 .collapse-row {
@@ -52,6 +51,7 @@
       position: inherit;
       top: -2px;
       left: 2px;
+      font-size: 13px;
     }
   }
 }

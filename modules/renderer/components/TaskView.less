@@ -1,23 +1,21 @@
-@border-color: #eee;
-
 .task-view {
   position: relative;
   box-sizing: border-box;
-  background: #fff;
-  box-shadow: 0 0 4px rgba(0, 0, 0, .2);
+  background: var(--card-bg);
+  box-shadow: 0 0 4px var(--shadow-color);
   overflow: hidden;
   border-radius: 5px;
   transition: box-shadow .4s;
   margin: 10px;
 
   &:hover {
-    box-shadow: 0 0 10px rgba(0, 0, 0, .2);
-    background: #fafafa;
+    box-shadow: 0 0 10px var(--shadow-color);
+    background: var(--card-hover-bg);
   }
 
   .image-view {
     position: relative;
-    border-bottom: 1px solid @border-color;
+    border-bottom: 1px solid var(--border-color);
     cursor: pointer;
 
     &::after {
@@ -37,7 +35,7 @@
   }
 
   .image-options {
-    border-bottom: 1px solid @border-color;
+    border-bottom: 1px solid var(--border-color);
     padding: 0 10px;
 
     .color-number {
@@ -48,6 +46,7 @@
       width: 24px;
       text-align: right;
       margin-left: 5px;
+      color: var(--number-input-color);
 
       &::-webkit-inner-spin-button,
       &::-webkit-outer-spin-button {
@@ -64,12 +63,21 @@
     display: flex;
     padding: 6px 8px;
     align-items: center;
-    font-size: 11px;
+    font-size: 12px;
+    color: var(--text-primary);
 
     padding-left: 6px;
     
     select {
       text-align: start !important;
+      color: var(--text-primary);
+      background: var(--card-bg);
+      color-scheme: var(--color-scheme);
+
+      option {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+      }
     }
   }
 
@@ -78,18 +86,18 @@
     text-align: right;
 
     .size-less {
-      color: #8BC34A;
+      color: var(--size-less-color);
       margin-left: 10px;
 
       &.-increased {
-        color: #f60;
+        color: var(--size-increased-color);
       }
     }
   }
 
   &.-PENDING {
     .traffic {
-      color: #FFC107;
+      color: var(--pending-color);
     }
   }
 
@@ -101,7 +109,7 @@
 
   &.-DONE {
     .traffic {
-      color: #8BC34A;
+      color: var(--done-color);
     }
   }
 
@@ -111,12 +119,12 @@
     }
 
     .traffic {
-      color: #F44336;
+      color: var(--fail-color);
     }
   }
 
   &:hover .image-view-menu {
-    background: rgba(255, 255, 255, .9);
+    background: var(--overlay-bg-alpha);
   }
 }
 
@@ -126,9 +134,9 @@
   left: 0;
   right: 0;
   height: 30px;
-  background: rgba(255, 255, 255, .3);
+  background: var(--overlay-bg-light);
   display: flex;
-  color: #555;
+  color: var(--text-secondary);
   font-size: 12px;
   transition: background .4s;
   font-size: 18px;
@@ -151,8 +159,8 @@
   }
 
   > a:hover {
-    background: #669;
-    color: #fff;
+    background: var(--menu-hover-bg);
+    color: var(--menu-hover-text);
   }
 
   .blank {
@@ -164,12 +172,12 @@
     width: 30px;
     height: 30px;
     transition: .1s;
-    color: #555;
+    color: var(--text-secondary);
     border-radius: 0 0 0 5px;
 
     &:hover {
-      background-color: #c36;
-      color: #fff;
+      background-color: var(--close-hover-bg);
+      color: var(--close-hover-color);
     }
   }
 
